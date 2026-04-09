@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPackAI - Sustainable Packaging Recommendations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-section {
+            text-align: center;
+            padding: 3rem 0;
+            color: white;
+        }
+
+        .header-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-section p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            margin: 2rem 0;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            margin-top: 2rem;
+        }
+
+        .recommendation-card {
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .metric-badge {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin: 0.25rem;
+            display: inline-block;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            color: #667eea;
+        }
+
+        .eco-icon {
+            color: #28a745;
+            margin-right: 0.5rem;
+        }
+
+        .cost-icon {
+            color: #ffc107;
+            margin-right: 0.5rem;
+        }
+
+        .strength-icon {
+            color: #dc3545;
+            margin-right: 0.5rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid #f5c6cb;
+            margin-top: 1rem;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid #c3e6cb;
+            margin-top: 1rem;
+        }
+
+        .feature-highlight {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .feature-highlight h5 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-section">
+        <div class="container">
+            <h1><i class="fas fa-leaf eco-icon"></i>EcoPackAI</h1>
+            <p>AI-Powered Sustainable Packaging Material Recommendations</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card form-section">
+                    <div class="card-body p-4">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-box-open"></i> Get Packaging Recommendations
+                        </h3>
+
+                        <form id="recommendationForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="item_name" class="form-label">
+                                        <i class="fas fa-tag"></i> Product Name
+                                    </label>
+                                    <input type="text" class="form-control" id="item_name" placeholder="e.g., iPhone 15, Organic Cookies" required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="product_category" class="form-label">
+                                        <i class="fas fa-list"></i> Product Category
+                                    </label>
+                                    <select class="form-select" id="product_category">
+                                        <option value="General">General</option>
+                                        <option value="Electronics">Electronics</option>
+                                        <option value="Food">Food</option>
+                                        <option value="Cosmetics">Cosmetics</option>
+                                        <option value="Pharmaceuticals">Pharmaceuticals</option>
+                                        <option value="Textiles">Textiles</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="material_type" class="form-label">
+                                        <i class="fas fa-cubes"></i> Preferred Material Type
+                                    </label>
+                                    <select class="form-select" id="material_type">
+                                        <option value="">All Materials</option>
+                                        <option value="Cardboard">Cardboard</option>
+                                        <option value="Plastic">Plastic</option>
+                                        <option value="Biodegradable">Biodegradable</option>
+                                        <option value="Paper">Paper</option>
+                                        <option value="Foam">Foam</option>
+                                        <option value="Wood">Wood</option>
+                                        <option value="Metal">Metal</option>
+                                        <option value="Glass">Glass</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="product_weight" class="form-label">
+                                        <i class="fas fa-weight"></i> Product Weight (kg)
+                                    </label>
+                                    <input type="number" class="form-control" id="product_weight" step="0.1" min="0.1" value="1.0" required>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="fragility" class="form-label">
+                                        <i class="fas fa-glass-cheers strength-icon"></i> Fragility Level
+                                    </label>
+                                    <select class="form-select" id="fragility">
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label for="required_strength" class="form-label">
+                                        <i class="fas fa-dumbbell"></i> Required Strength (0-100)
+                                    </label>
+                                    <input type="range" class="form-range" id="required_strength" min="0" max="100" value="50" oninput="updateStrengthValue()">
+                                    <div class="text-center mt-1">
+                                        <span id="strengthValue" class="badge bg-secondary">50</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label for="shipping_distance" class="form-label">
+                                        <i class="fas fa-truck"></i> Shipping Distance
+                                    </label>
+                                    <select class="form-select" id="shipping_distance">
+                                        <option value="Local">Local</option>
+                                        <option value="Regional">Regional</option>
+                                        <option value="International">International</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="top_n" class="form-label">
+                                        <i class="fas fa-list-ol"></i> Number of Recommendations
+                                    </label>
+                                    <input type="number" class="form-control" id="top_n" min="1" max="20" value="5" required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="prioritize" class="form-label">
+                                        <i class="fas fa-balance-scale"></i> Optimization Priority
+                                    </label>
+                                    <select class="form-select" id="prioritize">
+                                        <option value="balanced">Balanced</option>
+                                        <option value="cost">Cost Priority</option>
+                                        <option value="environment">Environment Priority</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search"></i> Get Recommendations
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <p class="mt-2">Analyzing materials and generating recommendations...</p>
+                </div>
+
+                <div id="resultsContainer" class="results-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="card-title text-center mb-4">
+                                <i class="fas fa-star"></i> Your Packaging Recommendations
+                            </h4>
+
+                            <div id="recommendationsList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorContainer" style="display: none;">
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updateStrengthValue() {
+            const slider = document.getElementById('required_strength');
+            const value = document.getElementById('strengthValue');
+            value.textContent = slider.value;
+        }
+
+        document.getElementById('recommendationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Show loading spinner
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('errorContainer').style.display = 'none';
+
+            // Get form data
+            const formData = {
+                item_name: document.getElementById('item_name').value,
+                product_category: document.getElementById('product_category').value,
+                material_type: document.getElementById('material_type').value,
+                product_weight: parseFloat(document.getElementById('product_weight').value),
+                fragility: document.getElementById('fragility').value,
+                required_strength: parseInt(document.getElementById('required_strength').value),
+                shipping_distance: document.getElementById('shipping_distance').value,
+                top_n: parseInt(document.getElementById('top_n').value),
+                prioritize: document.getElementById('prioritize').value
+            };
+
+            // Make API request
+            fetch('/api/recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+
+                if (data.success) {
+                    displayRecommendations(data.recommendations, formData);
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                showError('An error occurred while fetching recommendations. Please try again.');
+            });
+        });
+
+        function displayRecommendations(recommendations, productInput) {
+            const container = document.getElementById('recommendationsList');
+            container.innerHTML = '';
+
+            if (recommendations.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> No materials found matching your criteria. Try adjusting your requirements.</div>';
+                document.getElementById('resultsContainer').style.display = 'block';
+                return;
+            }
+
+            // Product summary
+            const summaryHtml = `
+                <div class="feature-highlight">
+                    <h5><i class="fas fa-info-circle"></i> Product Specifications</h5>
+                    <p class="mb-0">
+                        <strong>${productInput.item_name}</strong> |
+                        Category: ${productInput.product_category} |
+                        Weight: ${productInput.product_weight}kg |
+                        Strength: ${productInput.required_strength}/100 |
+                        Priority: ${productInput.prioritize.charAt(0).toUpperCase() + productInput.prioritize.slice(1)}
+                    </p>
+                </div>
+            `;
+            container.innerHTML += summaryHtml;
+
+            recommendations.forEach(rec => {
+                const rank = rec.rank || 1;
+                const materialName = rec.material_name || 'Unknown Material';
+                const materialType = rec.material_type || '';
+                const score = (rec.recommendation_score || 0).toFixed(2);
+                const envScore = (rec.environmental_score || 0).toFixed(1);
+                const costEff = (rec.cost_efficiency_index || 0).toFixed(2);
+                const co2Impact = (rec.co2_impact_index || 0).toFixed(2);
+                const cost = rec.cost_per_unit ? `$${rec.cost_per_unit.toFixed(2)}` : 'N/A';
+                const co2 = rec.co2_emission_score ? rec.co2_emission_score.toFixed(1) : 'N/A';
+
+                const cardHtml = `
+                    <div class="card recommendation-card position-relative">
+                        <div class="rank-badge">${rank}</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-box"></i> ${materialName}
+                                        ${materialType ? `<small class="text-muted">(${materialType})</small>` : ''}
+                                    </h5>
+                                    <div class="score-display mb-2">
+                                        <i class="fas fa-star"></i> Score: ${score}
+                                    </div>
+                                    <div class="metrics">
+                                        <span class="metric-badge">
+                                            <i class="fas fa-leaf eco-icon"></i> Env: ${envScore}/100
+                                        </span>
+                                        <span class="metric-badge">
+                                            <i class="fas fa-dollar-sign cost-icon"></i> Cost Eff: ${costEff}
+                                        </span>
+                                        <span class="metric-badge">
+                                            <i class="fas fa-cloud strength-icon"></i> CO₂ Impact: ${co2Impact}
+                                        </span>
+                                        ${cost !== 'N/A' ? `<span class="metric-badge"><i class="fas fa-tag"></i> Cost: ${cost}</span>` : ''}
+                                        ${co2 !== 'N/A' ? `<span class="metric-badge"><i class="fas fa-smog"></i> CO₂: ${co2}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="mt-3">
+                                        ${rank === 1 ? '<span class="badge bg-success fs-6"><i class="fas fa-crown"></i> Best Choice</span>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorContainer').style.display = 'block';
+        }
+
+        // Initialize strength value display
+        updateStrengthValue();
+    </script>
+</body>
+</html>
